@@ -3,18 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  TrendingUp,
-  DollarSign,
-  Trophy,
-  Wrench,
-  BarChart3,
-  Brain,
-  CheckCircle,
-  AlertTriangle,
-  Lightbulb,
-  Target
-} from 'lucide-react';
+import { CheckCircle, AlertTriangle, Lightbulb, Target } from 'lucide-react';
+import DonutChart from './DonutChart';
 import type { AIAnalysis } from '@/lib/schema';
 import { calculateScore, type ScoringResult } from '@/lib/scoring';
 
@@ -51,166 +41,78 @@ export default function Results() {
         {/* Header */}
         <div className="text-right">
           <h1 className="text-2xl md:text-3xl font-bold mb-2 text-white">
-            نتایج تحلیل ایده شما
+            نتایج تحلیل
           </h1>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            تحلیل جامع و هوشمند از ایده استارتاپی شما با استفاده از هوش مصنوعی
-          </p>
+          <p className="text-sm text-gray-400 leading-relaxed">خلاصهٔ سریع و قابل اجرا</p>
         </div>
 
         {/* Overall Score */}
-        <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 md:p-8">
-          <div className="text-right">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-xl mb-4 ml-auto">
-              <span className="text-2xl font-bold text-white">{scoring.overall_score}</span>
+        <div className="bg-gradient-to-br from-gray-900/80 via-gray-900/60 to-blue-900/20 border border-gray-700/50 rounded-3xl p-8 md:p-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
+            {/* Left: Score Visualization */}
+            <div className="flex items-center justify-center md:justify-start">
+              <div className="relative">
+                <div className="w-40 h-40 rounded-full bg-gradient-to-br from-blue-600/30 to-cyan-500/20 flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="text-6xl font-black text-white">{scoring.overall_score}</div>
+                    <div className="text-gray-300 text-xs mt-2">از ۱۰۰</div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <h2 className="text-xl font-bold mb-2 text-white">
-              امتیاز کلی: {scoring.overall_score} از ۱۰۰
-            </h2>
-            <p className="text-gray-400 mb-4 leading-relaxed text-sm">
-              بر اساس تحلیل پتانسیل بازار، سطح رقابت، قابلیت اجرا و سایر عوامل کلیدی
-            </p>
-            <div className="w-full bg-gray-800 rounded-full h-2 mb-2">
-              <div
-                className="h-2 bg-blue-600 rounded-full transition-all duration-1000"
-                style={{ width: `${scoring.overall_score}%` }}
-              />
+
+            {/* Right: Details */}
+            <div className="text-right">
+              <h2 className="text-3xl font-bold mb-3 text-white leading-tight">
+                امتیاز کلی
+              </h2>
+              <div className="h-1 w-20 bg-gradient-to-r from-blue-500 to-cyan-400 ml-auto mb-4 rounded-full"></div>
+              <p className="text-gray-300 mb-6 leading-relaxed text-sm">
+                خلاصهٔ جامع از پتانسیل بازار، درآمدزایی، قابلیت اجرا و رقابت‌پذیری
+              </p>
+              {/* Market estimates */}
+              <div className="text-right text-xs text-gray-400 space-y-2">
+                {analysis.market_size_toman ? (
+                  <p>اندازه بازار (تقریباً): {analysis.market_size_toman.toLocaleString()} تومان</p>
+                ) : null}
+                {analysis.first_year_revenue_toman ? (
+                  <p>برآورد درآمد سال اول: {analysis.first_year_revenue_toman.toLocaleString()} تومان</p>
+                ) : null}
+                {analysis.monthly_active_users_estimate ? (
+                  <p>کاربران فعال ماهانه (برآورد): {analysis.monthly_active_users_estimate.toLocaleString()}</p>
+                ) : null}
+                {(analysis.cac_toman || analysis.ltv_toman) ? (
+                  <p>
+                    {analysis.cac_toman ? `CAC: ${analysis.cac_toman.toLocaleString()} تومان` : ''}
+                    {analysis.cac_toman && analysis.ltv_toman ? ' — ' : ''}
+                    {analysis.ltv_toman ? `LTV: ${analysis.ltv_toman.toLocaleString()} تومان` : ''}
+                  </p>
+                ) : null}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Scores Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-6">
-            <div className="flex items-center space-x-6 mb-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-white" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[
+            { key: 'market_potential', label: 'پتانسیل بازار', value: scoring.breakdown.market_potential, color: '#06b6d4' },
+            { key: 'monetization_strength', label: 'درآمدزایی', value: scoring.breakdown.monetization_strength, color: '#38bdf8' },
+            { key: 'competition_level', label: 'سطح رقابت', value: scoring.breakdown.competition_level, color: '#60a5fa' },
+            { key: 'execution_difficulty', label: 'قابلیت اجرا', value: scoring.breakdown.execution_difficulty, color: '#7dd3fc' },
+            { key: 'saturation_index', label: 'اشباع بازار', value: scoring.breakdown.saturation_index, color: '#f97316' },
+            { key: 'qualitative_factors', label: 'کیفیت تحلیل', value: scoring.breakdown.qualitative_factors, color: '#34d399' },
+          ].map((m) => (
+            <div key={m.key} className="bg-gray-900/30 border border-gray-800 rounded-xl p-6 min-h-[180px] flex items-center gap-4 hover:bg-gray-900/50 transition-colors">
+              <div className="w-28 flex-shrink-0">
+                <DonutChart percentage={m.value} size={84} strokeWidth={10} color={m.color} />
               </div>
               <div className="flex-1 text-right">
-                <h3 className="font-medium text-sm text-white">
-                  پتانسیل بازار
-                </h3>
-                <p className="text-gray-400 text-xs">
-                  امتیاز: {scoring.breakdown.market_potential} از ۱۰۰
-                </p>
+                <h3 className="font-medium text-sm text-white">{m.label}</h3>
+                <p className="text-gray-400 text-xs mt-1">{m.value} از ۱۰۰</p>
               </div>
             </div>
-            <div className="w-full bg-gray-800 rounded-full h-2">
-              <div
-                className="h-2 bg-blue-600 rounded-full"
-                style={{ width: `${scoring.breakdown.market_potential}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-6">
-            <div className="flex items-center space-x-6 mb-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                <DollarSign className="h-5 w-5 text-white" />
-              </div>
-              <div className="flex-1 text-right">
-                <h3 className="font-medium text-sm text-white">
-                  قدرت درآمدزایی
-                </h3>
-                <p className="text-gray-400 text-xs">
-                  امتیاز: {scoring.breakdown.monetization_strength} از ۱۰۰
-                </p>
-              </div>
-            </div>
-            <div className="w-full bg-gray-800 rounded-full h-2">
-              <div
-                className="h-2 bg-blue-500 rounded-full"
-                style={{ width: `${scoring.breakdown.monetization_strength}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-6">
-            <div className="flex items-center space-x-6 mb-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                <Trophy className="h-5 w-5 text-white" />
-              </div>
-              <div className="flex-1 text-right">
-                <h3 className="font-medium text-sm text-white">
-                  سطح رقابت
-                </h3>
-                <p className="text-gray-400 text-xs">
-                  امتیاز: {scoring.breakdown.competition_level} از ۱۰۰
-                </p>
-              </div>
-            </div>
-            <div className="w-full bg-gray-800 rounded-full h-2">
-              <div
-                className="h-2 bg-blue-400 rounded-full"
-                style={{ width: `${scoring.breakdown.competition_level}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-6">
-            <div className="flex items-center space-x-6 mb-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                <Wrench className="h-5 w-5 text-white" />
-              </div>
-              <div className="flex-1 text-right">
-                <h3 className="font-medium text-sm text-white">
-                  دشواری اجرا
-                </h3>
-                <p className="text-gray-400 text-xs">
-                  امتیاز: {scoring.breakdown.execution_difficulty} از ۱۰۰
-                </p>
-              </div>
-            </div>
-            <div className="w-full bg-gray-800 rounded-full h-2">
-              <div
-                className="h-2 bg-blue-300 rounded-full"
-                style={{ width: `${scoring.breakdown.execution_difficulty}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-6">
-            <div className="flex items-center space-x-6 mb-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                <BarChart3 className="h-5 w-5 text-white" />
-              </div>
-              <div className="flex-1 text-right">
-                <h3 className="font-medium text-sm text-white">
-                  شاخص اشباع بازار
-                </h3>
-                <p className="text-gray-400 text-xs">
-                  امتیاز: {scoring.breakdown.saturation_index} از ۱۰۰
-                </p>
-              </div>
-            </div>
-            <div className="w-full bg-gray-800 rounded-full h-2">
-              <div
-                className="h-2 bg-red-600 rounded-full"
-                style={{ width: `${scoring.breakdown.saturation_index}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-6">
-            <div className="flex items-center space-x-6 mb-3">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                <Brain className="h-5 w-5 text-white" />
-              </div>
-              <div className="flex-1 text-right">
-                <h3 className="font-medium text-sm text-white">
-                  تحلیل هوش مصنوعی
-                </h3>
-                <p className="text-gray-400 text-xs">
-                  امتیازات خام تحلیل
-                </p>
-              </div>
-            </div>
-            <div className="text-xs text-gray-500 space-y-1 mt-2">
-              <p>بازار: {analysis.market_potential}/10</p>
-              <p>رقابت: {analysis.competition_level}/10</p>
-              <p>اجرا: {analysis.execution_difficulty}/10</p>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Strengths and Weaknesses */}

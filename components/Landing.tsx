@@ -56,50 +56,42 @@ export default function Landing() {
 
           {/* Hero Section */}
           <div className="text-center mb-12 md:mb-16">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight text-white max-w-xl mx-auto">
-              ایده استارتاپی خود را
-              <br />
-              <span className="text-blue-400">ارزیابی کنید</span>
+            <h1 className="text-3xl md:text-4xl font-bold text-white max-w-xl mx-auto">
+              ایده خود را <span className="text-blue-400">ارزیابی</span> کنید
             </h1>
-            <p className="text-base text-gray-400 mb-6 max-w-lg mx-auto leading-relaxed">
-              با کمک هوش مصنوعی، ایده خود را تحلیل کرده و امتیازدهی دریافت کنید.
-            </p>
           </div>
 
           {/* Input Section */}
           <div className="mb-16 md:mb-20">
             <div className="text-center mb-6">
-              <h2 className="text-lg font-medium mb-2 text-white">
-                ایده خود را توصیف کنید
+              <h2 className="text-lg font-medium text-white">
+                ایده خود را بنویسید
               </h2>
-              <p className="text-gray-400 text-sm mb-4">
-                هرچه دقیق‌تر بنویسید، تحلیل بهتری دریافت خواهید کرد
-              </p>
             </div>
 
             <div className="max-w-2xl mx-auto">
-              <Textarea
-                placeholder="مثال: پلتفرمی می‌سازم که به کسب‌وکارهای کوچک کمک می‌کند محتوای شبکه‌های اجتماعی خود را با استفاده از هوش مصنوعی مدیریت کنند..."
-                value={idea}
-                onChange={(e) => setIdea(e.target.value)}
-                className="min-h-[100px] text-sm resize-none bg-gray-800 border-gray-700 text-white placeholder-gray-500 rounded-lg focus:border-blue-400 focus:ring-blue-400/20 transition-colors"
-                disabled={isLoading}
-              />
+              <div className="relative">
+                <Textarea
+                  placeholder="مثال: پلتفرمی می‌سازم که به کسب‌وکارهای کوچک کمک می‌کند محتوای شبکه‌های اجتماعی خود را با استفاده از هوش مصنوعی مدیریت کنند..."
+                  value={idea}
+                  onChange={(e) => setIdea(e.target.value)}
+                  className="min-h-[140px] pb-14 text-sm resize-none bg-gray-800 border-gray-700 text-white placeholder-gray-500 rounded-lg focus:border-blue-400 focus:ring-blue-400/20 transition-colors"
+                  disabled={isLoading}
+                />
 
-              <div className="flex justify-center mt-4">
                 <Button
                   onClick={handleSubmit}
                   disabled={!idea.trim() || isLoading}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg px-6 py-2 transition-colors"
+                  className="absolute left-3 bottom-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md px-4 py-2 transition-colors flex items-center"
                 >
                   {isLoading ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      در حال تحلیل...
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white ml-2" />
+                      <span className="text-sm">در حال تحلیل...</span>
                     </>
                   ) : (
                     <>
-                      تحلیل ایده من
+                      <span className="text-sm">تحلیل ایده من</span>
                       <Sparkles className="mr-2 h-4 w-4" />
                     </>
                   )}

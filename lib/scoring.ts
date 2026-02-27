@@ -1,4 +1,5 @@
 import type { AIAnalysis } from './schema';
+import { normalizeMarketSize, normalizeRevenue, normalizeMAU, normalizeCAC, normalizeLtvCac } from './benchmarks';
 
 export interface ScoringResult {
   overall_score: number;
@@ -13,9 +14,14 @@ export interface ScoringResult {
 }
 
 export function calculateScore(analysis: AIAnalysis): ScoringResult {
-  // Scores are already in 1-100 scale
-  const marketScore = analysis.market_potential;
-  const monetizationScore = analysis.monetization_strength;
+  // Base scores are in 1-100 scale from AI
+  // Use numeric estimates and Iran benchmarks to refine normalized sub-scores
+  const marketScoreFromEstimate = normalizeMarketSize(analysis.market_size_toman);
+  const marketScore = Math.round((analysis.market_potential + marketScoreFromEstimate) / 2);
+
+  const monetizationRevenueScore = normalizeRevenue(analysis.first_year_revenue_toman);
+  const monetizationScore = Math.round((analysis.monetization_strength + monetizationRevenueScore) / 2);
+
   const competitionScore = 101 - analysis.competition_level; // Inverse (lower competition = higher score)
   const executionScore = 101 - analysis.execution_difficulty; // Inverse (lower difficulty = higher score)
   const saturationScore = 101 - analysis.saturation_index; // Inverse (lower saturation = higher score)
@@ -26,7 +32,10 @@ export function calculateScore(analysis: AIAnalysis): ScoringResult {
     (analysis.weaknesses.length * -3) +
     (analysis.risk_factors.length * -3) +
     (analysis.mvp_suggestion.length > 100 ? 15 : 8) +
-    (analysis.strategic_advice.length > 200 ? 15 : 8),
+    (analysis.strategic_advice.length > 200 ? 15 : 8) +
+    (analysis.monthly_active_users_estimate ? normalizeMAU(analysis.monthly_active_users_estimate) * 0.05 : 0) +
+    (analysis.cac_toman ? normalizeCAC(analysis.cac_toman) * 0.05 : 0) +
+    (analysis.ltv_toman && analysis.cac_toman ? normalizeLtvCac(analysis.ltv_toman, analysis.cac_toman) * 0.05 : 0),
     100
   );
 

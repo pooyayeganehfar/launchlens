@@ -17,6 +17,12 @@ export const aiAnalysisSchema = z.object({
   execution_difficulty: z.number().min(1).max(100),
   monetization_strength: z.number().min(1).max(100),
   saturation_index: z.number().min(1).max(100),
+  // New Iran-focused numeric estimates
+  market_size_toman: z.number().optional(),
+  first_year_revenue_toman: z.number().optional(),
+  monthly_active_users_estimate: z.number().optional(),
+  cac_toman: z.number().optional(),
+  ltv_toman: z.number().optional(),
   strengths: z.array(z.string()),
   weaknesses: z.array(z.string()),
   risk_factors: z.array(z.string()),
